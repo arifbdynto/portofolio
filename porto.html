@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arif Budiyanto — Portofolio</title>
+    <!-- Font: Space Grotesk (heading) + DM Sans (body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Ikon: Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- ============================================================
+         STYLE.CSS — Semua styling halaman
+         ============================================================ -->
+    <style>
+        /* ---- CSS Variables (Dark default) ---- */
+        :root {
+            --bg: #0A0F1C;
+            --bg-secondary: #111827;
+            --fg: #F1F5F9;
+            --fg-muted: #94A3B8;
+            --accent: #00D68F;
+            --accent-dim: rgba(0, 214, 143, 0.12);
+            --accent-glow: rgba(0, 214, 143, 0.3);
+            --card: #151D2E;
+            --card-hover: #1A2540;
+            --border: rgba(255,255,255,0.06);
+            --shadow: 0 8px 32px rgba(0,0,0,0.3);
+            --nav-bg: rgba(10, 15, 28, 0.85);
+            --input-bg: #1A2540;
+            --toast-bg: #151D2E;
+        }
+
+        /* Light theme override */
+        [data-theme="light"] {
+            --bg: #F5F7FA;
+            --bg-secondary: #FFFFFF;
+            --fg: #1A1D2E;
+            --fg-muted: #64748B;
+            --accent: #00B377;
+            --accent-dim: rgba(0, 179, 119, 0.1);
+            --accent-glow: rgba(0, 179, 119, 0.2);
+            --card: #FFFFFF;
+            --card-hover: #F0FDF4;
+            --border: rgba(0,0,0,0.08);
+            --shadow: 0 8px 32px rgba(0,0,0,0.08);
+            --nav-bg: rgba(245, 247, 250, 0.85);
+            --input-bg: #F1F5F9;
+            --toast-bg: #FFFFFF;
+        }
+
+        /* ---- Reset & Base ---- */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.7;
+            transition: background 0.4s ease, color 0.4s ease;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Space Grotesk', sans-serif; line-height: 1.2; }
+        a { text-decoration: none; color: inherit; }
+
+        /* ============================================================
+           NAVBAR
+           ============================================================ */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
+            padding: 1rem 2rem;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+        .navbar.scrolled { padding: 0.6rem 2rem; box-shadow: 0 4px 30px rgba(0,0,0,0.15); }
+
+        .nav-container {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .nav-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem; font-weight: 700; color: var(--fg); letter-spacing: -0.5px;
+        }
+        .nav-logo span { color: var(--accent); }
+
+        .nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; }
+        .nav-links a {
+            font-size: 0.9rem; font-weight: 500; color: var(--fg-muted);
+            transition: color 0.3s ease; position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0;
+            width: 0; height: 2px; background: var(--accent);
+            transition: width 0.3s ease; border-radius: 2px;
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+        .nav-actions { display: flex; align-items: center; gap: 1rem; }
+
+        /* Theme Toggle Switch */
+        .theme-toggle {
+            width: 48px; height: 26px; border-radius: 13px;
+            background: var(--input-bg); border: 1px solid var(--border);
+            cursor: pointer; position: relative; transition: all 0.3s ease;
+        }
+        .theme-toggle::after {
+            content: ''; position: absolute; top: 3px; left: 3px;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: var(--accent); transition: transform 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 214, 143, 0.4);
+        }
+        [data-theme="light"] .theme-toggle::after { transform: translateX(22px); }
+
+        .theme-icon {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            font-size: 0.7rem; transition: opacity 0.3s ease; pointer-events: none;
+        }
+        .theme-icon.moon { left: 7px; color: var(--fg-muted); opacity: 1; }
+        .theme-icon.sun  { right: 7px; color: var(--fg-muted); opacity: 0.5; }
+        [data-theme="light"] .theme-icon.moon { opacity: 0.5; }
+        [data-theme="light"] .theme-icon.sun  { opacity: 1; }
+
+        /* Hamburger (mobile) */
+        .hamburger {
+            display: none; flex-direction: column; gap: 5px;
+            cursor: pointer; background: none; border: none; padding: 4px;
+        }
+        .hamburger span {
+            width: 24px; height: 2px; background: var(--fg);
+            border-radius: 2px; transition: all 0.3s ease;
+        }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+        /* ============================================================
+           HERO
+           ============================================================ */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center;
+            position: relative; overflow: hidden; padding: 6rem 2rem 4rem;
+        }
+        #hero-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+        }
+        .hero-glow {
+            position: absolute; width: 500px; height: 500px; border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            top: 20%; right: 10%; filter: blur(80px); z-index: 0;
+            animation: glowPulse 6s ease-in-out infinite;
+        }
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50%      { opacity: 0.7; transform: scale(1.15); }
+        }
+
+        .hero-content {
+            max-width: 1200px; margin: 0 auto; position: relative; z-index: 1;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+        }
+        .hero-text .greeting {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            font-size: 0.95rem; color: var(--accent); font-weight: 500;
+            margin-bottom: 1rem; opacity: 0; animation: fadeUp 0.6s ease forwards 0.2s;
+        }
+        .greeting-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+            animation: dotBlink 2s ease-in-out infinite;
+        }
+        @keyframes dotBlink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        .hero-text h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700;
+            margin-bottom: 1rem; opacity: 0; animation: fadeUp 0.6s ease forwards 0.4s;
+        }
+        .hero-text h1 .highlight { color: var(--accent); }
+
+        .hero-text .subtitle {
+            font-size: 1.1rem; color: var(--fg-muted); max-width: 500px;
+            margin-bottom: 2rem; opacity: 0; animation: fadeUp 0.6s ease forwards 0.6s;
+        }
+        .hero-buttons {
+            display: flex; gap: 1rem; flex-wrap: wrap;
+            opacity: 0; animation: fadeUp 0.6s ease forwards 0.8s;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tombol */
+        .btn-primary {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.85rem 1.8rem; background: var(--accent); color: #0A0F1C;
+            font-weight: 600; font-size: 0.95rem; border-radius: 10px;
+            border: none; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 4px 20px var(--accent-glow); font-family: 'DM Sans', sans-serif;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+
+        .btn-secondary {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.85rem 1.8rem; background: transparent; color: var(--fg);
+            font-weight: 600; font-size: 0.95rem; border-radius: 10px;
+            border: 1.5px solid var(--border); cursor: pointer; transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+        /* Blok kode dekoratif di hero */
+        .hero-visual {
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; animation: fadeUp 0.8s ease forwards 0.6s;
+        }
+        .hero-code-block {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 1.5rem; width: 100%; max-width: 420px;
+            box-shadow: var(--shadow); font-family: 'Courier New', monospace;
+            font-size: 0.85rem; line-height: 1.8; overflow: hidden;
+        }
+        .code-header {
+            display: flex; align-items: center; gap: 0.5rem;
+            margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border);
+        }
+        .code-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .code-dot.red    { background: #FF5F57; }
+        .code-dot.yellow { background: #FEBC2E; }
+        .code-dot.green  { background: #28C840; }
+        .code-header span {
+            margin-left: 0.5rem; font-size: 0.75rem;
+            color: var(--fg-muted); font-family: 'DM Sans', sans-serif;
+        }
+        .code-line { display: flex; gap: 0.5rem; }
+        .line-num { color: var(--fg-muted); opacity: 0.4; user-select: none; min-width: 20px; }
+        .code-keyword  { color: #C678DD; }
+        .code-string   { color: var(--accent); }
+        .code-property { color: #E06C75; }
+        .code-value    { color: #D19A66; }
+        .code-func     { color: #61AFEF; }
+        .code-bracket  { color: var(--fg-muted); }
+        .typing-cursor {
+            display: inline-block; width: 2px; height: 1em;
+            background: var(--accent); animation: cursorBlink 1s step-end infinite;
+            vertical-align: text-bottom;
+        }
+        @keyframes cursorBlink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+        /* ============================================================
+           SECTION UMUM
+           ============================================================ */
+        section { padding: 5rem 2rem; }
+        .section-container { max-width: 1200px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 3.5rem; }
+        .section-tag {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            font-size: 0.85rem; color: var(--accent); font-weight: 600;
+            text-transform: uppercase; letter-spacing: 2px; margin-bottom: 0.8rem;
+        }
+        .section-tag::before, .section-tag::after {
+            content: ''; width: 20px; height: 1px; background: var(--accent); opacity: 0.5;
+        }
+        .section-header h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 700; margin-bottom: 0.8rem; }
+        .section-header p  { color: var(--fg-muted); max-width: 550px; margin: 0 auto; }
+
+        /* Scroll-reveal */
+        .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ============================================================
+           TENTANG SAYA
+           ============================================================ */
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+        .about-text p { color: var(--fg-muted); margin-bottom: 1.2rem; font-size: 1rem; }
+        .about-text p strong { color: var(--fg); font-weight: 600; }
+
+        .about-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem; }
+        .stat-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1.2rem; text-align: center; transition: all 0.3s ease;
+        }
+        .stat-card:hover {
+            border-color: var(--accent); transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 214, 143, 0.1);
+        }
+        .stat-number {
+            font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem;
+            font-weight: 700; color: var(--accent); display: block;
+        }
+        .stat-label { font-size: 0.8rem; color: var(--fg-muted); margin-top: 0.3rem; }
+
+        .skills-section h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 1.2rem; }
+        .skills-grid { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+        .skill-tag {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.5rem 1rem; background: var(--accent-dim);
+            border: 1px solid rgba(0, 214, 143, 0.2); border-radius: 8px;
+            font-size: 0.85rem; font-weight: 500; color: var(--accent);
+            transition: all 0.3s ease; cursor: default;
+        }
+        .skill-tag:hover {
+            background: var(--accent); color: #0A0F1C;
+            transform: translateY(-2px); box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .skill-tag i { font-size: 0.9rem; }
+
+        /* ============================================================
+           PROJECTS / PORTOFOLIO
+           ============================================================ */
+        #projects { background: var(--bg-secondary); }
+
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; }
+
+        .project-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; overflow: hidden; transition: all 0.4s ease;
+            cursor: pointer; position: relative;
+        }
+        .project-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--accent), transparent);
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .project-card:hover {
+            transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            border-color: rgba(0, 214, 143, 0.3);
+        }
+        .project-card:hover::before { opacity: 1; }
+
+        .project-image-wrapper { overflow: hidden; position: relative; }
+        .project-image { width: 100%; height: 200px; object-fit: cover; display: block; transition: transform 0.4s ease; }
+        .project-card:hover .project-image { transform: scale(1.05); }
+
+        .project-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(transparent 50%, rgba(0,0,0,0.6));
+            opacity: 0; transition: opacity 0.3s ease;
+            display: flex; align-items: flex-end; padding: 1rem;
+        }
+        .project-card:hover .project-overlay { opacity: 1; }
+
+        .project-body { padding: 1.5rem; }
+        .project-category {
+            font-size: 0.75rem; font-weight: 600; color: var(--accent);
+            text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem;
+        }
+        .project-body h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .project-body p  { font-size: 0.9rem; color: var(--fg-muted); margin-bottom: 1rem; line-height: 1.6; }
+        .project-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .project-tag {
+            padding: 0.25rem 0.7rem; background: var(--accent-dim);
+            border-radius: 6px; font-size: 0.75rem; color: var(--accent); font-weight: 500;
+        }
+        .project-detail-btn {
+            border: none; cursor: pointer; font-size: 0.85rem; padding: 0.6rem 1.2rem;
+        }
+        .project-modal {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+            display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+            z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .project-modal.active { opacity: 1; pointer-events: auto; }
+        .project-modal-content {
+            position: relative; width: min(640px, 100%); background: var(--card);
+            border: 1px solid var(--border); border-radius: 20px; padding: 2rem;
+            box-shadow: var(--shadow); color: var(--fg);
+        }
+        .project-modal-close {
+            position: absolute; top: 1rem; right: 1rem; width: 38px; height: 38px;
+            border: none; border-radius: 50%; background: var(--accent-dim); color: var(--accent);
+            cursor: pointer; display: grid; place-items: center;
+        }
+        .project-modal-category {
+            font-size: 0.75rem; font-weight: 700; color: var(--accent); letter-spacing: 1px;
+            text-transform: uppercase; margin-bottom: 0.7rem;
+        }
+        .project-modal-content h3 { font-size: 1.4rem; margin-bottom: 0.8rem; }
+        .project-modal-content p { color: var(--fg-muted); line-height: 1.7; margin-bottom: 1rem; }
+        .project-modal-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+        .project-modal-features { list-style: none; padding-left: 0; display: grid; gap: 0.6rem; }
+        .project-modal-features li {
+            padding: 0.7rem 0.9rem; border-radius: 10px; background: var(--accent-dim);
+            color: var(--fg); font-size: 0.95rem;
+        }
+        .project-modal-features li i { color: var(--accent); margin-right: 0.45rem; }
+
+        /* ============================================================
+           KONTAK
+           ============================================================ */
+        .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+
+        .contact-info { display: flex; flex-direction: column; gap: 1.5rem; }
+        .contact-info h3 { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.5rem; }
+        .contact-info > p { color: var(--fg-muted); }
+
+        .contact-item {
+            display: flex; align-items: flex-start; gap: 1rem;
+            padding: 1.2rem; background: var(--card); border: 1px solid var(--border);
+            border-radius: 12px; transition: all 0.3s ease;
+        }
+        .contact-item:hover { border-color: var(--accent); transform: translateX(5px); }
+        .contact-item-icon {
+            width: 44px; height: 44px; border-radius: 10px;
+            background: var(--accent-dim); display: flex; align-items: center;
+            justify-content: center; color: var(--accent); font-size: 1.1rem; flex-shrink: 0;
+        }
+        .contact-item-text h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.2rem; }
+        .contact-item-text p  { font-size: 0.85rem; color: var(--fg-muted); }
+        .message-history {
+            margin-top: 2rem; grid-column: 1 / -1; background: var(--card);
+            border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        .message-history h3 { font-size: 1.2rem; margin-bottom: 1rem; }
+        .message-list { display: grid; gap: 1rem; }
+        .message-card {
+            background: var(--bg-secondary); border: 1px solid var(--border);
+            border-radius: 12px; padding: 1rem;
+        }
+        .message-meta {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;
+            color: var(--fg-muted); font-size: 0.8rem;
+        }
+        .message-card p { color: var(--fg); line-height: 1.6; }
+        .message-empty { color: var(--fg-muted); font-size: 0.95rem; }
+        .whatsapp-btn {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            margin-top: 0.65rem; padding: 0.6rem 0.95rem;
+            background: #25D366; color: #ffffff; border-radius: 999px;
+            font-size: 0.85rem; font-weight: 600; transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .whatsapp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.25);
+        }
+        .instagram-btn {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            margin-top: 0.65rem; padding: 0.6rem 0.95rem;
+            background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af, #515bd4);
+            color: #ffffff; border-radius: 999px;
+            font-size: 0.85rem; font-weight: 600; transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .github-btn {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            margin-top: 0.65rem; padding: 0.6rem 0.95rem;
+            background: #1f2328; color: #ffffff; border-radius: 999px;
+            font-size: 0.85rem; font-weight: 600; transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .instagram-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(221, 42, 123, 0.25);
+        }
+
+        .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+        .form-group { position: relative; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.4rem; color: var(--fg); }
+        .form-group input,
+        .form-group textarea {
+            width: 100%; padding: 0.85rem 1rem; background: var(--input-bg);
+            border: 1.5px solid var(--border); border-radius: 10px;
+            color: var(--fg); font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+            transition: all 0.3s ease; outline: none;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+        .form-group textarea { min-height: 130px; resize: vertical; }
+
+        .form-error { font-size: 0.78rem; color: #EF4444; margin-top: 0.3rem; display: none; }
+        .form-group.error input,
+        .form-group.error textarea { border-color: #EF4444; }
+        .form-group.error .form-error { display: block; }
+
+        .btn-submit {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 0.9rem 2rem; background: var(--accent); color: #0A0F1C;
+            font-weight: 600; font-size: 0.95rem; border-radius: 10px;
+            border: none; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 4px 20px var(--accent-glow); font-family: 'DM Sans', sans-serif;
+        }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+        .btn-submit:active { transform: translateY(0); }
+
+        /* ============================================================
+           TOAST NOTIFIKASI
+           ============================================================ */
+        .toast-container {
+            position: fixed; top: 5rem; right: 1.5rem; z-index: 9999;
+            display: flex; flex-direction: column; gap: 0.8rem;
+        }
+        .toast {
+            background: var(--toast-bg); border: 1px solid var(--border);
+            border-left: 3px solid var(--accent); padding: 1rem 1.5rem;
+            border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: flex; align-items: center; gap: 0.8rem; font-size: 0.9rem;
+            animation: toastIn 0.4s ease forwards; min-width: 280px;
+        }
+        .toast.error { border-left-color: #EF4444; }
+        .toast i { font-size: 1.1rem; color: var(--accent); }
+        .toast.error i { color: #EF4444; }
+        .toast.removing { animation: toastOut 0.3s ease forwards; }
+        @keyframes toastIn  { from{opacity:0;transform:translateX(40px)} to{opacity:1;transform:translateX(0)} }
+        @keyframes toastOut { from{opacity:1;transform:translateX(0)} to{opacity:0;transform:translateX(40px)} }
+
+        /* ============================================================
+           FOOTER
+           ============================================================ */
+        footer { padding: 2rem; border-top: 1px solid var(--border); background: var(--bg-secondary); }
+        .footer-container {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 1rem;
+        }
+        .footer-copyright { font-size: 0.85rem; color: var(--fg-muted); }
+        .footer-socials { display: flex; gap: 0.8rem; }
+        .social-link {
+            width: 40px; height: 40px; border-radius: 10px; background: var(--card);
+            border: 1px solid var(--border); display: flex; align-items: center;
+            justify-content: center; color: var(--fg-muted); font-size: 1rem; transition: all 0.3s ease;
+        }
+        .social-link:hover {
+            color: var(--accent); border-color: var(--accent);
+            transform: translateY(-3px); box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        /* ============================================================
+           SCROLL TO TOP
+           ============================================================ */
+        .scroll-top {
+            position: fixed; bottom: 2rem; right: 2rem; width: 44px; height: 44px;
+            border-radius: 12px; background: var(--accent); color: #0A0F1C; border: none;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; z-index: 999; opacity: 0; visibility: hidden;
+            transform: translateY(10px); transition: all 0.3s ease;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        .scroll-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+        .scroll-top:hover  { transform: translateY(-3px); }
+
+        /* ============================================================
+           RESPONSIVE
+           ============================================================ */
+        @media (max-width: 900px) {
+            .hero-content { grid-template-columns: 1fr; text-align: center; gap: 2rem; }
+            .hero-text .subtitle { margin-left: auto; margin-right: auto; }
+            .hero-buttons { justify-content: center; }
+            .hero-visual { order: -1; }
+            .about-grid  { grid-template-columns: 1fr; gap: 2.5rem; }
+            .contact-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed; top: 0; right: -100%; width: 70%; max-width: 300px;
+                height: 100vh; background: var(--bg-secondary); flex-direction: column;
+                justify-content: center; gap: 2rem; padding: 2rem;
+                border-left: 1px solid var(--border); transition: right 0.4s ease; z-index: 999;
+            }
+            .nav-links.open { right: 0; }
+            .nav-links a { font-size: 1.1rem; }
+            .hamburger { display: flex; z-index: 1001; }
+            .nav-overlay {
+                display: none; position: fixed; top: 0; left: 0;
+                width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 998;
+            }
+            .nav-overlay.active { display: block; }
+            .projects-grid { grid-template-columns: 1fr; }
+            section { padding: 3.5rem 1.2rem; }
+            .hero   { padding: 5rem 1.2rem 3rem; }
+        }
+
+        @media (max-width: 480px) {
+            .hero-text h1 { font-size: 2rem; }
+            .hero-code-block { font-size: 0.75rem; padding: 1rem; }
+            .about-stats { gap: 0.6rem; }
+            .stat-card { padding: 0.8rem 0.5rem; }
+            .stat-number { font-size: 1.4rem; }
+            .footer-container { flex-direction: column; text-align: center; }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+            .reveal { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+         NAVBAR
+         ============================================================ -->
+    <nav class="navbar" id="navbar" role="navigation" aria-label="Navigasi utama">
+        <div class="nav-container">
+            <a href="#beranda" class="nav-logo">Arif<span>.</span></a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#beranda" class="active">Beranda</a></li>
+                <li><a href="#tentang">Tentang Saya</a></li>
+                <li><a href="#projects">Portofolio</a></li>
+                <li><a href="#kontak">Kontak</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" aria-label="Beralih tema gelap/terang">
+                    <span class="theme-icon moon"><i class="fas fa-moon"></i></span>
+                    <span class="theme-icon sun"><i class="fas fa-sun"></i></span>
+                </button>
+                <button class="hamburger" id="hamburger" aria-label="Buka menu navigasi">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <div class="nav-overlay" id="navOverlay"></div>
+
+    <!-- ============================================================
+         HERO SECTION (BERANDA)
+         ============================================================ -->
+    <section class="hero" id="beranda">
+        <canvas id="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <div class="greeting">
+                    <span class="greeting-dot" aria-hidden="true"></span>
+                    Selamat Datang di Portofolio Saya
+                </div>
+                <h1>Halo, Saya<br><span class="highlight">Arif Budiyanto</span></h1>
+                <p class="subtitle">Seorang pelajar yang bersemangat di bidang teknologi dan pemrograman web. Membangun pengalaman digital yang bermakna, satu baris kode dalam satu waktu.</p>
+                <div class="hero-buttons">
+                    <a href="#projects" class="btn-primary">
+                        <i class="fas fa-rocket" aria-hidden="true"></i>
+                        Lihat Proyek Saya
+                    </a>
+                    <a href="#kontak" class="btn-secondary">
+                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                        Hubungi Saya
+                    </a>
+
+                </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+                <div class="hero-code-block">
+                    <div class="code-header">
+                        <div class="code-dot red"></div>
+                        <div class="code-dot yellow"></div>
+                        <div class="code-dot green"></div>
+                        <span>about.js</span>
+                    </div>
+                    <div class="code-line"><span class="line-num">1</span><span class="code-keyword">const</span> <span class="code-property">arif</span> <span class="code-bracket">=</span> <span class="code-bracket">{</span></div>
+                    <div class="code-line"><span class="line-num">2</span>  <span class="code-property">nama</span><span class="code-bracket">:</span> <span class="code-string">"Arif Budiyanto"</span><span class="code-bracket">,</span></div>
+                    <div class="code-line"><span class="line-num">3</span>  <span class="code-property">usia</span><span class="code-bracket">:</span> <span id="codeAge" class="code-value">--</span><span class="code-bracket">,</span></div>
+                    <div class="code-line"><span class="line-num">4</span>  <span class="code-property">lokasi</span><span class="code-bracket">:</span> <span class="code-string">"Jakarta Barat"</span><span class="code-bracket">,</span></div>
+                    <div class="code-line"><span class="line-num">5</span>  <span class="code-property">fokus</span><span class="code-bracket">:</span> <span class="code-string">"Web Development"</span><span class="code-bracket">,</span></div>
+                    <div class="code-line"><span class="line-num">6</span>  <span class="code-func">semangat</span><span class="code-bracket">: ()</span> <span class="code-bracket">=></span> <span class="code-value">true</span></div>
+                    <div class="code-line"><span class="line-num">7</span><span class="code-bracket">}</span><span class="typing-cursor"></span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         TENTANG SAYA
+         ============================================================ -->
+    <section id="tentang">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <div class="section-tag">Tentang Saya</div>
+                <h2>Mengenal Lebih Dekat</h2>
+                <p>Perjalanan singkat saya di dunia teknologi dan pemrograman</p>
+            </div>
+            <div class="about-grid">
+                <div class="about-text reveal">
+                    <p>Saya adalah <strong>Arif Budiyanto</strong>, seorang pelajar kelahiran <strong>14 Desember 2008</strong> yang berdomisili di <strong>Mangga Besar, Jakarta Barat</strong>. Saat ini saya berusia <strong id="aboutAge">--</strong> tahun dan terus mengejar minat saya di bidang teknologi.</p>
+                    <p>Perjalanan saya di dunia pemrograman dimulai dari rasa penasaran yang sederhana — bagaimana sebuah website bisa dibuat dan berfungsi. Sejak saat itu, saya terus belajar dan mengasah kemampuan melalui berbagai proyek dan eksplorasi teknologi web.</p>
+                    <p>Saya percaya bahwa setiap baris kode yang ditulis adalah langkah kecil menuju sesuatu yang besar. Dengan semangat belajar yang tinggi dan ketekunan, saya siap menghadapi tantangan di era digital ini.</p>
+                    <div class="about-stats">
+                        <div class="stat-card">
+                            <span class="stat-number" id="statAge">--</span>
+                            <span class="stat-label">Tahun Usia</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">5+</span>
+                            <span class="stat-label">Proyek</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number">2+</span>
+                            <span class="stat-label">Tahun Belajar</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="skills-section reveal">
+                    <h3>Keahlian & Minat</h3>
+                    <div class="skills-grid">
+                        <span class="skill-tag"><i class="fab fa-html5" aria-hidden="true"></i> HTML5</span>
+                        <span class="skill-tag"><i class="fab fa-css3-alt" aria-hidden="true"></i> CSS3</span>
+                        <span class="skill-tag"><i class="fab fa-js-square" aria-hidden="true"></i> JavaScript</span>
+                        <span class="skill-tag"><i class="fas fa-code" aria-hidden="true"></i> Web Development</span>
+                        <span class="skill-tag"><i class="fas fa-puzzle-piece" aria-hidden="true"></i> Problem Solving</span>
+                        <span class="skill-tag"><i class="fas fa-palette" aria-hidden="true"></i> UI/UX Design</span>
+                        <span class="skill-tag"><i class="fas fa-mobile-alt" aria-hidden="true"></i> Responsive Design</span>
+                        <span class="skill-tag"><i class="fas fa-laptop-code" aria-hidden="true"></i> Frontend</span>
+                        <span class="skill-tag"><i class="fas fa-database" aria-hidden="true"></i> Dasar Database</span>
+                        <span class="skill-tag"><i class="fab fa-git-alt" aria-hidden="true"></i> Git</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         PROJECTS / PORTOFOLIO
+         ============================================================ -->
+    <section id="projects">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <div class="section-tag">Portofolio</div>
+                <h2>Proyek Terbaru</h2>
+                <p>Beberapa karya dan proyek yang telah saya kerjakan</p>
+            </div>
+            <div class="projects-grid">
+
+                <article class="project-card reveal">
+                    <div class="project-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80" alt="Landing Page Sekolah" class="project-image" loading="lazy">
+                        <div class="project-overlay"><button class="btn-primary project-detail-btn" type="button" data-project="0">Lihat Detail</button></div>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-category">Web Development</div>
+                        <h3>Landing Page Sekolah</h3>
+                        <p>Website profil sekolah modern dengan desain responsif dan animasi halus menggunakan HTML, CSS, dan JavaScript.</p>
+                        <div class="project-tags"><span class="project-tag">HTML</span><span class="project-tag">CSS</span><span class="project-tag">JavaScript</span></div>
+                    </div>
+                </article>
+
+                <article class="project-card reveal">
+                    <div class="project-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=80" alt="Website Perpustakaan" class="project-image" loading="lazy">
+                        <div class="project-overlay"><button class="btn-primary project-detail-btn" type="button" data-project="1">Lihat Detail</button></div>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-category">Web Perpustakaan</div>
+                        <h3>Website Perpustakaan</h3>
+                        <p>Website perpustakaan digital yang menampilkan daftar buku, kategori, dan fitur pencarian sederhana untuk memudahkan pengguna menemukan koleksi.</p>
+                        <div class="project-tags"><span class="project-tag">HTML</span><span class="project-tag">CSS</span><span class="project-tag">JavaScript</span></div>
+                    </div>
+                </article>
+
+                <article class="project-card reveal">
+                    <div class="project-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=80" alt="Aplikasi To-Do List" class="project-image" loading="lazy">
+                        <div class="project-overlay"><button class="btn-primary project-detail-btn" type="button" data-project="2">Lihat Detail</button></div>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-category">Aplikasi Web</div>
+                        <h3>Aplikasi To-Do List</h3>
+                        <p>Aplikasi manajemen tugas dengan fitur tambah, hapus, dan tandai selesai. Data tersimpan di localStorage.</p>
+                        <div class="project-tags"><span class="project-tag">HTML</span><span class="project-tag">CSS</span><span class="project-tag">JavaScript</span><span class="project-tag">LocalStorage</span></div>
+                    </div>
+                </article>
+
+                <article class="project-card reveal">
+                    <div class="project-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=900&q=80" alt="Ujiankuuu" class="project-image" loading="lazy">
+                        <div class="project-overlay"><button class="btn-primary project-detail-btn" type="button" data-project="3">Lihat Detail</button></div>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-category">API Integration</div>
+                        <h3>Ujiankuuu</h3>
+                        <p>Proyek ini dibuat sebagai bagian dari ujiankuuu dengan fokus pada pengalaman pengguna yang menarik dan fungsional.</p>
+                        <div class="project-tags"><span class="project-tag">JavaScript</span><span class="project-tag">API</span><span class="project-tag">CSS</span></div>
+                    </div>
+                </article>
+
+                <article class="project-card reveal">
+                    <div class="project-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=900&q=80" alt="Kuis Interaktif" class="project-image" loading="lazy">
+                        <div class="project-overlay"><button class="btn-primary project-detail-btn" type="button" data-project="4">Lihat Detail</button></div>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-category">Aplikasi Web</div>
+                        <h3>Kuis Interaktif</h3>
+                        <p>Aplikasi kuis dengan sistem penilaian otomatis, timer, dan tampilan hasil akhir yang informatif.</p>
+                        <div class="project-tags"><span class="project-tag">HTML</span><span class="project-tag">CSS</span><span class="project-tag">JavaScript</span></div>
+                    </div>
+                </article>
+
+                <article class="project-card reveal">
+                    <div class="project-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80" alt="Website Portofolio Personal" class="project-image" loading="lazy">
+                        <div class="project-overlay"><button class="btn-primary project-detail-btn" type="button" data-project="5">Lihat Detail</button></div>
+                    </div>
+                    <div class="project-body">
+                        <div class="project-category">Web Development</div>
+                        <h3>Website Portofolio Personal</h3>
+                        <p>Website portofolio ini sendiri — dibangun dari nol dengan HTML, CSS, dan JavaScript vanilla, tanpa framework.</p>
+                        <div class="project-tags"><span class="project-tag">HTML</span><span class="project-tag">CSS</span><span class="project-tag">JavaScript</span></div>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         KONTAK
+         ============================================================ -->
+    <section id="kontak">
+        <div class="section-container">
+            <div class="section-header reveal">
+                <div class="section-tag">Kontak</div>
+                <h2>Mari Terhubung</h2>
+                <p>Punya pertanyaan atau ingin berkolaborasi? Jangan ragu untuk menghubungi saya</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info reveal">
+                    <h3>Informasi Kontak</h3>
+                    <p>Anda juga bisa menemukan saya di lokasi berikut atau mengirim pesan langsung melalui form di samping.</p>
+                    <div class="contact-item">
+                        <div class="contact-item-icon"><i class="fab fa-github" aria-hidden="true"></i></div>
+                        <div class="contact-item-text">
+                            <h4>GitHub</h4>
+                            <p>arifbdynto</p>
+                            <a href="https://github.com/arifbdynto" class="github-btn" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-github" aria-hidden="true"></i>
+                                Buka GitHub
+                            </a>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon"><i class="fas fa-envelope" aria-hidden="true"></i></div>
+                        <div class="contact-item-text"><h4>Email</h4><p>arif.budiyanto@email.com</p></div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon"><i class="fab fa-whatsapp" aria-hidden="true"></i></div>
+                        <div class="contact-item-text">
+                            <h4>WhatsApp</h4>
+                            <p>0821 4614 3330</p>
+                            <a href="https://wa.me/6282146143330" class="whatsapp-btn" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                                Buka di WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon"><i class="fab fa-instagram" aria-hidden="true"></i></div>
+                        <div class="contact-item-text">
+                            <h4>Instagram</h4>
+                            <p>arif.ba_ta_tsa</p>
+                            <a href="https://www.instagram.com/arif.ba_ta_tsa" class="instagram-btn" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-instagram" aria-hidden="true"></i>
+                                Buka Instagram
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form reveal" id="contactForm" novalidate>
+                    <div class="form-group">
+                        <label for="name">Nama Lengkap</label>
+                        <input type="text" id="name" placeholder="Masukkan nama Anda" autocomplete="name">
+                        <span class="form-error">Nama harus diisi minimal 2 karakter</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Alamat Email</label>
+                        <input type="email" id="email" placeholder="contoh@email.com" autocomplete="email">
+                        <span class="form-error">Masukkan alamat email yang valid</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Pesan</label>
+                        <textarea id="message" placeholder="Tulis pesan Anda di sini..." rows="5"></textarea>
+                        <span class="form-error">Pesan harus diisi minimal 10 karakter</span>
+                    </div>
+                    <button type="submit" class="btn-submit"><i class="fas fa-paper-plane" aria-hidden="true"></i> Kirim Pesan</button>
+                </form>
+                <div class="message-history reveal">
+                    <h3>Pesan yang pernah dikirim</h3>
+                    <div class="message-list" id="messageList">
+                        <p class="message-empty">Belum ada pesan. Pesan pertama yang dikirim akan muncul di sini.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         FOOTER
+         ============================================================ -->
+    <footer>
+        <div class="footer-container">
+            <p class="footer-copyright">&copy; 2026 Arif Budiyanto. Hak cipta dilindungi.</p>
+            <div class="footer-socials">
+                <a href="#" class="social-link" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+                <a href="#" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+                <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+                <a href="#" class="social-link" aria-label="Twitter"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top -->
+    <button class="scroll-top" id="scrollTop" aria-label="Kembali ke atas">
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <!-- Container Toast -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <div class="project-modal" id="projectModal" aria-hidden="true">
+        <div class="project-modal-content" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+            <button class="project-modal-close" id="projectModalClose" aria-label="Tutup detail project"><i class="fas fa-times"></i></button>
+            <p class="project-modal-category" id="projectModalCategory"></p>
+            <h3 id="projectModalTitle"></h3>
+            <p id="projectModalDescription"></p>
+            <div class="project-modal-tags" id="projectModalTags"></div>
+            <ul class="project-modal-features" id="projectModalFeatures"></ul>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         SCRIPT.JS — Semua logika interaktif
+         ============================================================ -->
+    <script>
+        /* ==========================================================
+           1. HITUNG USIA OTOMATIS dari tanggal lahir 14 Des 2008
+           ========================================================== */
+        function hitungUsia(tanggalLahir) {
+            const lahir    = new Date(tanggalLahir);
+            const sekarang = new Date();
+            let usia = sekarang.getFullYear() - lahir.getFullYear();
+            const selisihBulan = sekarang.getMonth() - lahir.getMonth();
+            // Jika belum melewati bulan/tanggal lahir, kurangi 1
+            if (selisihBulan < 0 || (selisihBulan === 0 && sekarang.getDate() < lahir.getDate())) {
+                usia--;
+            }
+            return usia;
+        }
+
+        const USIA = hitungUsia('2008-12-14');
+
+        // Masukkan ke semua elemen yang menampilkan usia
+        document.getElementById('codeAge').textContent  = USIA;
+        document.getElementById('aboutAge').textContent = USIA;
+        document.getElementById('statAge').textContent  = USIA;
+
+
+        /* ==========================================================
+           2. DARK / LIGHT MODE TOGGLE
+           ========================================================== */
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlEl      = document.documentElement;
+
+        function getPreferredTheme() {
+            const stored = localStorage.getItem('theme');
+            if (stored) return stored;
+            // Fallback ke preferensi sistem operasi
+            return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+
+        function applyTheme(theme) {
+            htmlEl.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+
+        // Inisialisasi tema saat halaman dimuat
+        applyTheme(getPreferredTheme());
+
+        themeToggle.addEventListener('click', () => {
+            const current = htmlEl.getAttribute('data-theme');
+            applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+
+
+        /* ==========================================================
+           3. NAVBAR: efek scroll & highlight link aktif
+           ========================================================== */
+        const navbar   = document.getElementById('navbar');
+        const navLinks = document.querySelectorAll('.nav-links a');
+        const sections = document.querySelectorAll('section[id]');
+
+        window.addEventListener('scroll', () => {
+            // Navbar mengecil saat scroll ke bawah
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+
+            // Tentukan section mana yang sedang terlihat
+            let currentSection = '';
+            sections.forEach(section => {
+                if (window.scrollY >= section.offsetTop - 120) {
+                    currentSection = section.getAttribute('id');
+                }
+            });
+
+            // Highlight link yang sesuai
+            navLinks.forEach(link => {
+                link.classList.toggle('active', link.getAttribute('href') === '#' + currentSection);
+            });
+
+            // Tombol scroll-to-top muncul setelah 500px
+            document.getElementById('scrollTop').classList.toggle('visible', window.scrollY > 500);
+        });
+
+
+        /* ==========================================================
+           4. SMOOTH SCROLLING untuk semua link navigasi & CTA
+           ========================================================== */
+        function smoothScrollTo(targetSelector) {
+            const target = document.querySelector(targetSelector);
+            if (!target) return;
+            const offset = 80; // kompensasi tinggi navbar
+            const top    = target.getBoundingClientRect().top + window.scrollY - offset;
+            window.scrollTo({ top, behavior: 'smooth' });
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                smoothScrollTo(link.getAttribute('href'));
+                closeMobileMenu(); // tutup menu mobile jika terbuka
+            });
+        });
+
+        // Tombol CTA di hero juga smooth scroll
+        document.querySelectorAll('.btn-primary[href^="#"], .btn-secondary[href^="#"]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                smoothScrollTo(btn.getAttribute('href'));
+            });
+        });
+
+
+        /* ==========================================================
+           5. MOBILE MENU (hamburger + overlay)
+           ========================================================== */
+        const hamburger      = document.getElementById('hamburger');
+        const navLinksEl     = document.getElementById('navLinks');
+        const navOverlay     = document.getElementById('navOverlay');
+
+        function closeMobileMenu() {
+            hamburger.classList.remove('active');
+            navLinksEl.classList.remove('open');
+            navOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        hamburger.addEventListener('click', () => {
+            const isOpen = navLinksEl.classList.contains('open');
+            if (isOpen) {
+                closeMobileMenu();
+            } else {
+                hamburger.classList.add('active');
+                navLinksEl.classList.add('open');
+                navOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden'; // cegah scroll di belakang
+            }
+        });
+
+        navOverlay.addEventListener('click', closeMobileMenu);
+
+
+        /* ==========================================================
+           6. SCROLL TO TOP
+           ========================================================== */
+        document.getElementById('scrollTop').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+
+        /* ==========================================================
+           7. SCROLL REVEAL (IntersectionObserver)
+           ========================================================== */
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            let delay = 0;
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), delay);
+                    delay += 100; // efek stagger bertahap
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+
+        /* ==========================================================
+           8. PESAN YANG PERNAH DIKIRIM
+           ========================================================== */
+        const MESSAGE_STORAGE_KEY = 'portfolioMessages';
+
+        function loadMessages() {
+            try {
+                return JSON.parse(localStorage.getItem(MESSAGE_STORAGE_KEY)) || [];
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function saveMessages(messages) {
+            localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(messages));
+        }
+
+        function renderMessages() {
+            const list = document.getElementById('messageList');
+            const messages = loadMessages();
+
+            if (!messages.length) {
+                list.innerHTML = '<p class="message-empty">Belum ada pesan. Pesan pertama yang dikirim akan muncul di sini.</p>';
+                return;
+            }
+
+            list.innerHTML = messages.slice().reverse().map(message => `
+                <div class="message-card">
+                    <div class="message-meta">
+                        <strong>${message.name}</strong>
+                        <span>${message.date}</span>
+                    </div>
+                    <p>${message.message}</p>
+                </div>
+            `).join('');
+        }
+
+        renderMessages();
+
+        /* ==========================================================
+           9. MODAL DETAIL PROJECT
+           ========================================================== */
+        const projectDetails = [
+            {
+                category: 'Web Development',
+                title: 'Landing Page Sekolah',
+                description: 'Website profil sekolah modern dengan desain responsif, navigasi yang rapi, dan sentuhan animasi halus untuk pengalaman pengguna yang lebih menarik.',
+                tags: ['HTML', 'CSS', 'JavaScript'],
+                features: ['Desain responsif untuk desktop dan mobile', 'Navigasi yang jelas dan nyaman digunakan', 'Visual yang modern dan profesional']
+            },
+            {
+                category: 'Web Perpustakaan',
+                title: 'Website Perpustakaan',
+                description: 'Website perpustakaan digital yang menampilkan koleksi buku, kategori, serta fitur pencarian sederhana agar pengguna lebih mudah menemukan bahan bacaan yang diinginkan.',
+                tags: ['HTML', 'CSS', 'JavaScript'],
+                features: ['Daftar buku yang terorganisir', 'Kategori dan pencarian buku', 'Tampilan yang nyaman untuk pengguna']
+            },
+            {
+                category: 'Aplikasi Web',
+                title: 'Aplikasi To-Do List',
+                description: 'Aplikasi manajemen tugas yang membantu pengguna mencatat, menandai, dan menghapus pekerjaan dengan mudah.',
+                tags: ['HTML', 'CSS', 'JavaScript', 'LocalStorage'],
+                features: ['Tambah dan hapus tugas', 'Tandai tugas selesai', 'Data tersimpan di browser secara lokal']
+            },
+            {
+                category: 'Proyek Ujian Sekolah',
+                title: 'Ujiankuuu',
+                description: 'Proyek ini dibuat sebagai bentuk tugas ujian sekolah yang menekankan pemahaman dasar web development, tata letak yang rapi, dan fungsi interaktif yang mudah dipahami.',
+                tags: ['JavaScript', 'API', 'CSS'],
+                features: ['Menerapkan konsep dasar pemrograman web', 'Menggunakan desain yang sederhana namun menarik', 'Menampilkan fitur interaktif sesuai kebutuhan tugas']
+            },
+            {
+                category: 'Aplikasi Web',
+                title: 'Kuis Interaktif',
+                description: 'Aplikasi kuis berbasis web yang dilengkapi sistem penilaian otomatis, timer, dan hasil akhir yang jelas.',
+                tags: ['HTML', 'CSS', 'JavaScript'],
+                features: ['Soal interaktif berbasis browser', 'Timer untuk setiap sesi', 'Hasil penilaian otomatis']
+            },
+            {
+                category: 'Web Development',
+                title: 'Website Portofolio Personal',
+                description: 'Portofolio pribadi yang menampilkan biodata, skill, proyek, dan kontak yang dirancang dengan tampilan modern dan responsif.',
+                tags: ['HTML', 'CSS', 'JavaScript'],
+                features: ['Tampilan modern dan responsif', 'Section profil, skill, dan kontak', 'Didesain untuk presentasi profesional']
+            }
+        ];
+
+        const projectModal = document.getElementById('projectModal');
+        const projectModalCategory = document.getElementById('projectModalCategory');
+        const projectModalTitle = document.getElementById('projectModalTitle');
+        const projectModalDescription = document.getElementById('projectModalDescription');
+        const projectModalTags = document.getElementById('projectModalTags');
+        const projectModalFeatures = document.getElementById('projectModalFeatures');
+        const projectModalClose = document.getElementById('projectModalClose');
+
+        function openProjectModal(index) {
+            const project = projectDetails[index];
+            if (!project) return;
+
+            projectModalCategory.textContent = project.category;
+            projectModalTitle.textContent = project.title;
+            projectModalDescription.textContent = project.description;
+            projectModalTags.innerHTML = project.tags.map(tag => `<span class="project-tag">${tag}</span>`).join('');
+            projectModalFeatures.innerHTML = project.features.map(feature => `<li><i class="fas fa-check-circle" aria-hidden="true"></i>${feature}</li>`).join('');
+            projectModal.classList.add('active');
+            projectModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProjectModal() {
+            projectModal.classList.remove('active');
+            projectModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.project-detail-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openProjectModal(Number(button.getAttribute('data-project')));
+            });
+        });
+
+        document.querySelectorAll('.project-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target.closest('.project-detail-btn')) return;
+                const index = card.querySelector('.project-detail-btn')?.getAttribute('data-project');
+                if (index !== undefined) {
+                    openProjectModal(Number(index));
+                }
+            });
+        });
+
+        projectModalClose.addEventListener('click', closeProjectModal);
+        projectModal.addEventListener('click', (e) => {
+            if (e.target === projectModal) closeProjectModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeProjectModal();
+        });
+
+        /* ==========================================================
+           10. VALIDASI FORM KONTAK
+           ========================================================== */
+        const contactForm = document.getElementById('contactForm');
+
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            let isValid = true;
+
+            // — Validasi Nama (min. 2 karakter) —
+            const nameInput = document.getElementById('name');
+            const nameGroup = nameInput.closest('.form-group');
+            if (nameInput.value.trim().length < 2) {
+                nameGroup.classList.add('error');
+                isValid = false;
+            } else {
+                nameGroup.classList.remove('error');
+            }
+
+            // — Validasi Email (format valid) —
+            const emailInput = document.getElementById('email');
+            const emailGroup = emailInput.closest('.form-group');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(emailInput.value.trim())) {
+                emailGroup.classList.add('error');
+                isValid = false;
+            } else {
+                emailGroup.classList.remove('error');
+            }
+
+            // — Validasi Pesan (min. 10 karakter) —
+            const msgInput = document.getElementById('message');
+            const msgGroup = msgInput.closest('.form-group');
+            if (msgInput.value.trim().length < 10) {
+                msgGroup.classList.add('error');
+                isValid = false;
+            } else {
+                msgGroup.classList.remove('error');
+            }
+
+            // Hasil validasi
+            if (isValid) {
+                const newMessage = {
+                    name: nameInput.value.trim(),
+                    email: emailInput.value.trim(),
+                    message: msgInput.value.trim(),
+                    date: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+                };
+
+                const messages = loadMessages();
+                messages.push(newMessage);
+                saveMessages(messages);
+                renderMessages();
+
+                showToast('Pesan berhasil dikirim! Terima kasih, ' + nameInput.value.trim() + '.', 'success');
+                contactForm.reset();
+            } else {
+                showToast('Mohon periksa kembali form Anda.', 'error');
+            }
+        });
+
+        // Hapus status error saat user mulai mengetik
+        contactForm.querySelectorAll('input, textarea').forEach(input => {
+            input.addEventListener('input', () => {
+                input.closest('.form-group').classList.remove('error');
+            });
+        });
+
+
+        /* ==========================================================
+           11. TOAST NOTIFIKASI (pengganti alert())
+           ========================================================== */
+        function showToast(message, type) {
+            const container = document.getElementById('toastContainer');
+            const toast     = document.createElement('div');
+            toast.className = 'toast' + (type === 'error' ? ' error' : '');
+            const icon = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check';
+            toast.innerHTML = '<i class="fas ' + icon + '"></i><span>' + message + '</span>';
+            container.appendChild(toast);
+
+            // Otomatis hilang setelah 4 detik
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+
+        /* ==========================================================
+           12. PARTIKEL CANVAS di Hero Section
+               - Partikel mengambang dan saling terhubung
+               - Bereaksi terhadap posisi mouse
+               - Berhenti animasi saat tab tidak aktif (hemat performa)
+           ========================================================== */
+        (function initParticles() {
+            const canvas = document.getElementById('hero-canvas');
+            const ctx    = canvas.getContext('2d');
+            let particles = [];
+            let mouseX = -9999;
+            let mouseY = -9999;
+            let animId;
+
+            // Sesuaikan resolusi canvas dengan ukuran tampilan
+            function resize() {
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width  = canvas.offsetWidth  * dpr;
+                canvas.height = canvas.offsetHeight * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            // Lacak posisi mouse di area hero
+            document.querySelector('.hero').addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouseX = e.clientX - rect.left;
+                mouseY = e.clientY - rect.top;
+            });
+            document.querySelector('.hero').addEventListener('mouseleave', () => {
+                mouseX = -9999;
+                mouseY = -9999;
+            });
+
+            // Buat partikel (jumlah disesuaikan lebar layar)
+            const COUNT = Math.min(65, Math.floor(window.innerWidth / 18));
+            const W = () => canvas.offsetWidth;
+            const H = () => canvas.offsetHeight;
+
+            for (let i = 0; i < COUNT; i++) {
+                particles.push({
+                    x: Math.random() * W(),
+                    y: Math.random() * H(),
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4,
+                    r: Math.random() * 2 + 0.8,
+                    o: Math.random() * 0.5 + 0.15
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W(), H());
+                const isDark = htmlEl.getAttribute('data-theme') !== 'light';
+                const rgb    = isDark ? '0,214,143' : '0,179,119';
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+
+                    // Gerakkan partikel
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    // Pantulkan di batas area
+                    if (p.x < 0 || p.x > W()) p.vx *= -1;
+                    if (p.y < 0 || p.y > H()) p.vy *= -1;
+
+                    // Gambar titik partikel
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, Math.max(0.5, p.r), 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(' + rgb + ',' + p.o + ')';
+                    ctx.fill();
+
+                    // Hubungkan partikel yang berdekatan dengan garis
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const q  = particles[j];
+                        const dx = p.x - q.x;
+                        const dy = p.y - q.y;
+                        const d  = Math.sqrt(dx * dx + dy * dy);
+                        if (d < 130) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(q.x, q.y);
+                            ctx.strokeStyle = 'rgba(' + rgb + ',' + ((1 - d / 130) * 0.12) + ')';
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Interaksi mouse: partikel sedikit tertarik ke arah kursor
+                    const dmx = mouseX - p.x;
+                    const dmy = mouseY - p.y;
+                    const dm  = Math.sqrt(dmx * dmx + dmy * dmy);
+                    if (dm < 160 && dm > 0) {
+                        p.vx += (dmx / dm) * 0.008;
+                        p.vy += (dmy / dm) * 0.008;
+                    }
+
+                    // Batasi kecepatan maksimum
+                    const spd = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                    if (spd > 1.2) {
+                        p.vx = (p.vx / spd) * 1.2;
+                        p.vy = (p.vy / spd) * 1.2;
+                    }
+                }
+
+                animId = requestAnimationFrame(draw);
+            }
+
+            draw();
+
+            // Jeda animasi saat tab tidak terlihat (hemat baterai/CPU)
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    cancelAnimationFrame(animId);
+                } else {
+                    draw();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
